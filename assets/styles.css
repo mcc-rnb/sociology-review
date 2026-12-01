@@ -200,6 +200,41 @@ td:first-child { font-weight: 650; white-space: nowrap; }
 .card-chapter-link { display: inline-flex; align-items: center; min-height: 40px; margin-top: 10px; color: var(--primary); font-size: 12px; font-weight: 650; }
 .compact-empty { margin-top: 16px; padding: 24px 18px; }
 .toast { position: fixed; bottom: calc(82px + env(safe-area-inset-bottom)); left: 50%; z-index: 100; max-width: min(90vw, 420px); padding: 10px 16px; transform: translateX(-50%); border: 1px solid var(--line); border-radius: 999px; background: var(--text); color: var(--surface); box-shadow: var(--shadow); font-size: 13px; text-align: center; }
+.visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+.ai-hero { padding-bottom: 20px; }
+.ai-setup-card { padding: 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); }
+.ai-chapter-line { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 700; }
+.ai-badge { flex: 0 0 auto; padding: 3px 9px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); font-size: 11px; }
+.ai-weak-summary { margin: 14px 0 20px; color: var(--muted); font-size: 13px; }
+.ai-fieldset { min-width: 0; margin: 0 0 17px; padding: 0; border: 0; }
+.ai-fieldset legend, .ai-field label { display: block; margin-bottom: 7px; font-size: 13px; font-weight: 650; }
+.choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.radio-card { display: flex; align-items: center; gap: 10px; min-height: 66px; padding: 10px 13px; border: 1px solid var(--line); border-radius: 11px; cursor: pointer; }
+.radio-card:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); }
+.radio-card input { flex: 0 0 auto; width: 19px; height: 19px; margin: 0; accent-color: var(--primary); }
+.radio-card > span { display: flex; flex-direction: column; }
+.radio-card small { color: var(--muted); font-size: 11px; }
+.ai-field { margin-top: 15px; }
+.ai-field select, .ai-field input { width: 100%; min-height: 48px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--text); }
+.ai-field small { display: block; margin-top: 5px; color: var(--muted); font-size: 11px; }
+.ai-status { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+.ai-error { margin-top: 12px; padding: 12px 14px; border-radius: 10px; background: var(--wrong-soft); color: var(--wrong); font-size: 13px; }
+.ai-notice { margin-top: 24px; padding: 16px; border-left: 3px solid var(--primary); background: var(--primary-soft); }
+.ai-notice strong { font-size: 13px; }
+.ai-notice p { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+.ai-recent-list { overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.ai-recent-row { display: flex; align-items: stretch; border-bottom: 1px solid var(--line); }
+.ai-recent-row:last-child { border-bottom: 0; }
+.ai-recent-item { display: flex; flex: 1; align-items: center; gap: 12px; min-height: 72px; min-width: 0; padding: 12px 15px; }
+.ai-delete-set { align-self: center; margin-right: 12px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--muted); font-size: 12px; }
+.ai-delete-set:hover { border-color: var(--wrong); color: var(--wrong); }
+.ai-recent-copy { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.ai-recent-copy small { color: var(--muted); font-size: 11px; }
+.question-source { margin-top: 12px; padding: 10px 12px; border-radius: 9px; background: var(--surface-soft); color: var(--muted); font-size: 11px; line-height: 1.65; white-space: pre-line; }
+.answer-source { margin-top: 14px !important; padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px !important; }
+.ai-next-step { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 18px; padding: 13px 14px; border-radius: 11px; background: var(--primary-soft); font-size: 12px; }
+.ai-next-step a { display: inline-flex; align-items: center; min-height: 40px; color: var(--primary); font-weight: 700; text-align: right; }
+.question-card button, .ai-recent-item, .result-actions, .ai-next-step a { scroll-margin-bottom: 105px; }
 @media (max-width: 480px) {
   .shell { width: min(100% - 24px, 720px); }
   .site-header { padding-top: 17px; }

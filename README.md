@@ -1,83 +1,104 @@
 # 社会调查原理与方法 · 复习站
 
-手机优先的静态课程复习站，覆盖第一至第十章，共 141 题。第十一章不考，未收录。
+手机优先的课程复习站，覆盖第一至第十章，共141道原题。第十一章不考、未收录。新增“本章继续练”AI拓展练习；AI题与原题库分开保存、分开统计。
 
-## 页面
+## 页面与入口
 
-- `index.html`：首页、十章目录、已做进度、正确率和错题本入口。
-- `quiz.html`：章节练习、随机 20 题、错题重做。
+- `index.html`：首页、十章目录、原题进度和原错题本。
+- `quiz.html`：章节练习、随机20题、错题重做及AI题作答。
 - `guide.html`：七节点研究主线、六组对照表、十二张难点卡与搜索。
+- `ai.html?ch=6`：第六章AI练习设置；替换数字可选择第一至第十章。
 
-练习入口：
+原题入口：
 
-- `quiz.html?ch=1`：第一章练习，其他章节替换数字。
-- `quiz.html?mode=random`：从全部题库随机抽取 20 题，不重复。
-- `quiz.html?mode=wrong`：错题重做。
+- `quiz.html?ch=1`：第一章练习。
+- `quiz.html?mode=random`：随机20题。
+- `quiz.html?mode=wrong`：原题错题重做。
+
+## 本章继续练
+
+- 默认5题，可切换10题；支持混合、客观题、主观题及指定题型。
+- 练习方向包括薄弱点优先、易混概念、新情境和综合覆盖。
+- 浏览器只提交本章薄弱原题ID和近期AI题干用于检索、避重，不上传完整学习记录。
+- 服务端以课程课件和配套题库为主依据；用户上传的2008年第一版扫描书只在重合概念上补充，并明确标注PDF页码。
+- 没有导入或冒充第五版全文。公开检索到的第五版书目信息只用于核对版本。
+- 模型生成后独立审校一次，再由程序检查题量、题型、选项、答案格式、来源、重复题及已发现的方法论错误。
+- AI自动复核仍可能有误，题目只作拓展复习参考，不是老师原题或权威评分。
+- 生成失败、超时或知识库未配置时，不影响原题库、离线练习和已保存AI题。
+- 每组AI题可单独删除；其独立作答记录同时删除，原141题记录不变。
+
+## 本地存储
+
+- 原141题：`sociologyReview.v1`。
+- AI题组、AI统计和AI错题：`sociologyReview.ai.v1`，最多保留20组。
+- AI访问码：仅保存在当前标签页的 `sessionStorage`，不会写入长期学习记录。
+
+两套存储互不合并，AI作答不会增加首页原141题的已做数、正确率或原错题数。
 
 ## 目录
 
 ```text
-index.html
-quiz.html
-guide.html
+index.html / quiz.html / guide.html / ai.html
 assets/
-  styles.css
-  common.js
-  home.js
-  quiz.js
-  guide.js
+  styles.css / common.js / home.js / quiz.js / guide.js
+  ai-config.js / ai.js / ai-page.js
 data/
-  questions.js
-  questions.json
-  guide.js
-sw.js
-README.md
+  questions.js / questions.json / guide.js
+server/
+  index.mjs / core.mjs / test.mjs
+  scripts/build_knowledge.py / build-worker.mjs
+  private/knowledge.json   # 私有构建产物，禁止公开提交
+worker/
+  index.mjs / README.md
+  knowledge.generated.mjs  # 私有构建产物，禁止公开提交
+sw.js / wrangler.toml / README.md
 ```
 
-不需要 npm、构建工具、外部字体、CDN、服务器、数据库或密钥。
+原静态站不需要npm、数据库、外部字体或CDN。生成新AI题必须联网并连接私有服务；已缓存页面和已保存AI题可离线打开。
 
-## 本地预览
-
-在本目录运行：
+## 本地预览原题库
 
 ```bash
-python -m http.server 8000
+python3 -m http.server 8000
 ```
 
-然后打开 `http://localhost:8000/`。三个 HTML 页面也可直接双击打开；题库通过 `data/questions.js` 引入，不依赖 `fetch`，因此 `file://` 下也能刷题。Service Worker 离线缓存需要在 HTTP/HTTPS 环境运行。
+打开 `http://localhost:8000/`。HTML也可直接双击打开，`file://` 下可刷原题；Service Worker需要HTTP/HTTPS环境。
 
-## 本地记录
+## 本地启动AI版
 
-- localStorage 键：`sociologyReview.v1`
-- `stats`：每题作答次数、答对次数、最近结果与时间。
-- `wrong`：当前错题 ID 列表。
-- 客观题答错或主观题自评“没记住”时加入错题本。
-- 客观题答对或主观题自评“会了”时移出错题本。
-- 首页“清空全部做题记录”只清除进度，不修改题库。
+1. 准备私有 `server/private/knowledge.json`。
+2. 将 `.env.example` 复制为 `server/.env`，填入DeepSeek服务端密钥；不要把真实文件提交到Git。
+3. 运行：
 
-## 更新题库
-
-浏览器实际读取 `data/questions.js`，其结构为：
-
-```js
-window.QUIZ_DATA = { title, subtitle, chapters, items };
+```bash
+node server/index.mjs
 ```
 
-题型 `type`：
+4. 打开 `http://localhost:8787/`，从章节结算页进入“本章继续练”。
 
-- `single`：单选，`opts` 为四个选项，`ans` 为一个字母，如 `"B"`。
-- `multi`：多选，`ans` 为全部正确选项字母，如 `"ABD"`。
-- `term` / `short` / `essay`：主观题，`ans` 为参考答案，`\n` 会按段落展示。
-- `material`：材料题，`q` 为材料，`subs` 为小问及答案数组。
+知识库构建方式见 `server/README.md`。真实密钥、`.dev.vars`、私有OCR知识库和Worker生成知识库均被 `.gitignore` 排除。
 
-修改题目、答案或选项后，要同步检查正确答案。增删题目时要保持 `id` 唯一，并更新对应章节的 `count`。`questions.json` 是同内容备份；若两份都维护，请同步修改。
+## 测试
 
-## 更新思路页
+```bash
+node --test server/test.mjs
+```
 
-`data/guide.js` 包含 `flow`、`comparisons`、`cards` 三部分。内容依据用户提供的课程复习课件、配套题库与风笑天主编《社会调查原理与方法》第五版范围整理。
+测试覆盖请求边界、课程检索、结构校验、重复题、多选答案、已发现的方法论错误、上游超时及真实二次审校调用流程。浏览器验收还覆盖了真实生成、五题作答、独立结算、历史重做、单组删除、服务停止后的离线查看和原141题统计隔离。
 
-## 发布与缓存
+注意：原141题完成了结构校验，不应据此声称逐题完成学术审校；单元测试也不能替代对真实模型输出的人工抽查。
 
-仓库：`mcc-rnb/sociology-review`（Public）。GitHub Pages 设置为 `Deploy from a branch → main → /(root)`，访问 `https://mcc-rnb.github.io/sociology-review/`。
+## 部署
 
-修改任何页面、脚本、样式或数据后，应同时更新 `sw.js` 顶部的缓存版本号，例如将 `sociology-review-v1` 改为 `sociology-review-v2`，避免已打开过网站的设备继续使用旧缓存。
+仓库：`mcc-rnb/sociology-review`（Public）。GitHub Pages设置为 `Deploy from a branch → main → /(root)`，静态站地址为 `https://mcc-rnb.github.io/sociology-review/`。
+
+GitHub Pages不能运行私有AI后端。当前生产AI使用Cloudflare Pages Functions，地址为 `https://sociology-review-api.pages.dev`；`functions/api/[[path]].js` 复用同一套生成与校验核心，私有知识库在部署前本地打包。线上生成需要访问码，访问码不进入仓库。
+
+也支持以下备用方式：
+
+- 将 `server/index.mjs` 部署到支持长期Node进程的HTTPS平台。
+- 使用 `wrangler.toml` 与 `worker/index.mjs` 部署独立Cloudflare Worker。
+
+重新部署或更换平台时，只在 `assets/ai-config.js` 修改AI服务的HTTPS根地址，不能填写API密钥。Pages Functions的部署步骤见 `worker/README.md`。
+
+修改页面、脚本、样式或数据后，应更新 `sw.js` 顶部缓存版本号，避免旧设备继续使用过期资源。

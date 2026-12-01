@@ -1,9 +1,10 @@
-/* 已缓存页面与题库可离线使用；不发起任何外部请求。 */
-const CACHE = 'sociology-review-v1';
+/* 静态资源与已保存的AI题可离线使用；生成新AI题必须联网。 */
+const CACHE = 'sociology-review-v6';
 const CORE = [
-  './', './index.html', './quiz.html', './guide.html',
+  './', './index.html', './quiz.html', './guide.html', './ai.html',
   './assets/styles.css', './assets/common.js', './assets/home.js',
-  './assets/quiz.js', './assets/guide.js',
+  './assets/quiz.js', './assets/guide.js', './assets/ai-config.js',
+  './assets/ai.js', './assets/ai-page.js',
   './data/questions.js', './data/guide.js'
 ];
 self.addEventListener('install', event => {

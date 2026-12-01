@@ -1,0 +1,15 @@
+# Runtime secrets and private source material
+.env
+.dev.vars
+server/.env
+server/private/
+worker/knowledge.generated.mjs
+*.pem
+*.key
+
+# Local dependencies and test state
+node_modules/
+__pycache__/
+*.pyc
+.wrangler/
+.DS_Store

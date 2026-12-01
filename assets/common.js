@@ -60,6 +60,19 @@
     return { done, total: items.length, wrong: getWrongIds().length };
   }
   function clearStore() { store = freshStore(); saveStore(); }
+  function weakIdsForChapter(ch) {
+    const wrong = new Set(getWrongIds());
+    return (window.QUIZ_DATA?.items || [])
+      .filter(x => x.ch === ch)
+      .map(item => {
+        const s = store.stats[item.id] || { attempts: 0, correct: 0 };
+        const misses = Math.max(0, (s.attempts || 0) - (s.correct || 0));
+        return { id: item.id, wrong: wrong.has(item.id), misses, attempted: (s.attempts || 0) > 0 };
+      })
+      .filter(x => x.wrong || x.misses > 0)
+      .sort((a, b) => Number(b.wrong) - Number(a.wrong) || b.misses - a.misses)
+      .slice(0, 8).map(x => x.id);
+  }
   function shuffle(input) {
     const arr = [...input];
     for (let i = arr.length - 1; i > 0; i--) {
@@ -91,7 +104,7 @@
 
   window.Review = {
     STORE_KEY, TYPE_LABELS, recordAnswer, getWrongIds, chapterSummary,
-    overallSummary, clearStore, shuffle, chapterName, setMultiline, toast
+    overallSummary, clearStore, weakIdsForChapter, shuffle, chapterName, setMultiline, toast
   };
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
