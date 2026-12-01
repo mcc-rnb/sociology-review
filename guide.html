@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f6f3ec">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234c4b86'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='36' fill='white'%3ES%3C/text%3E%3C/svg%3E">
+  <meta name="description" content="社会调查原理与方法思路与难点：研究主线、六组对照表和十二张难点卡。">
+  <title>思路 · 社会调查原理与方法复习站</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <header class="site-header shell">
+    <a class="brand" href="index.html" aria-label="返回复习站首页">
+      <span class="brand-mark">社</span>
+      <span class="brand-name">社会调查原理与方法</span>
+    </a>
+    <p class="header-sub">期末复习 · 思路与难点</p>
+  </header>
+
+  <main id="main" class="shell page-main guide-page">
+    <section class="guide-hero">
+      <p class="eyebrow">CONNECT THE CONCEPTS</p>
+      <h1>先抓住主线，<br>再处理易混点。</h1>
+      <p>依据课程复习课件、配套题库与风笑天主编《社会调查原理与方法》第五版范围整理。</p>
+    </section>
+
+    <label class="search-box">
+      <span class="search-icon" aria-hidden="true">⌕</span>
+      <input id="guide-search" type="search" placeholder="搜索：信度、抽样、编码……" autocomplete="off">
+      <span id="search-count" class="search-count"></span>
+    </label>
+
+    <section class="section-block" aria-labelledby="flow-title">
+      <div class="section-heading"><div><p class="section-kicker">RESEARCH PROCESS</p><h2 id="flow-title">一条研究主线</h2></div><span class="section-note">点击节点可练对应章节</span></div>
+      <div id="research-flow" class="research-flow"></div>
+    </section>
+
+    <section class="section-block" aria-labelledby="comparison-title">
+      <div class="section-heading"><div><p class="section-kicker">COMPARISONS</p><h2 id="comparison-title">六组易混对照</h2></div><span class="section-note">表格可左右滑动</span></div>
+      <div id="comparison-list" class="comparison-list"></div>
+    </section>
+
+    <section class="section-block" aria-labelledby="cards-title">
+      <div class="section-heading"><div><p class="section-kicker">KEY POINTS</p><h2 id="cards-title">十二张难点卡</h2></div><button id="btn-expand-all" class="text-button" type="button">全部展开</button></div>
+      <div id="difficulty-cards" class="difficulty-cards"></div>
+      <div id="guide-no-results" class="empty-state compact-empty" hidden><h2>没有找到相关内容</h2><p>换一个关键词试试，例如“效度”或“整群”。</p></div>
+    </section>
+
+    <p class="source-note">内容按课程考试范围整理，不含第十一章。难点卡用于快速回忆，完整作答请以课堂要求与教材为准。</p>
+  </main>
+
+  <nav class="bottom-nav" aria-label="主要导航">
+    <a href="index.html"><span class="nav-icon" aria-hidden="true">⌂</span><span>首页</span></a>
+    <a href="quiz.html?mode=random"><span class="nav-icon" aria-hidden="true">✓</span><span>刷题</span></a>
+    <a class="active" href="guide.html" aria-current="page"><span class="nav-icon" aria-hidden="true">☷</span><span>思路</span></a>
+  </nav>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="data/guide.js"></script>
+  <script src="assets/common.js"></script>
+  <script src="assets/guide.js"></script>
+</body>
+</html>

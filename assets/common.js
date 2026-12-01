@@ -1,0 +1,100 @@
+/* 社会调查复习站：共享状态、题库工具与离线缓存 */
+(function () {
+  'use strict';
+
+  const STORE_KEY = 'sociologyReview.v1';
+  const TYPE_LABELS = {
+    single: '单项选择', multi: '多项选择', term: '名词解释',
+    short: '简答', material: '材料分析', essay: '论述'
+  };
+  let toastTimer = null;
+
+  function freshStore() { return { version: 1, stats: {}, wrong: [] }; }
+  function loadStore() {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
+      if (!parsed || typeof parsed !== 'object') return freshStore();
+      return {
+        version: 1,
+        stats: parsed.stats && typeof parsed.stats === 'object' ? parsed.stats : {},
+        wrong: Array.isArray(parsed.wrong) ? [...new Set(parsed.wrong.filter(x => typeof x === 'string'))] : []
+      };
+    } catch (e) { return freshStore(); }
+  }
+  let store = loadStore();
+
+  function saveStore() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) { /* 存储不可用时仍可当次答题 */ }
+  }
+  function recordAnswer(id, correct) {
+    const old = store.stats[id] || { attempts: 0, correct: 0, lastCorrect: null, lastAt: null };
+    old.attempts += 1;
+    if (correct) old.correct += 1;
+    old.lastCorrect = !!correct;
+    old.lastAt = Date.now();
+    store.stats[id] = old;
+    const wrong = new Set(store.wrong);
+    if (correct) wrong.delete(id); else wrong.add(id);
+    store.wrong = [...wrong];
+    saveStore();
+  }
+  function getWrongIds() {
+    const valid = new Set((window.QUIZ_DATA?.items || []).map(x => x.id));
+    return store.wrong.filter(id => valid.has(id));
+  }
+  function chapterSummary(ch) {
+    const items = (window.QUIZ_DATA?.items || []).filter(x => x.ch === ch);
+    let attempts = 0, correct = 0, done = 0;
+    items.forEach(item => {
+      const s = store.stats[item.id];
+      if (!s) return;
+      if (s.attempts > 0) done += 1;
+      attempts += s.attempts || 0;
+      correct += s.correct || 0;
+    });
+    return { total: items.length, done, attempts, correct, accuracy: attempts ? Math.round(correct / attempts * 100) : null };
+  }
+  function overallSummary() {
+    const items = window.QUIZ_DATA?.items || [];
+    const done = items.filter(x => store.stats[x.id]?.attempts > 0).length;
+    return { done, total: items.length, wrong: getWrongIds().length };
+  }
+  function clearStore() { store = freshStore(); saveStore(); }
+  function shuffle(input) {
+    const arr = [...input];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+  function chapterName(no) {
+    return window.QUIZ_DATA?.chapters.find(c => c.no === no)?.name || `第${no}章`;
+  }
+  function setMultiline(el, text) {
+    el.replaceChildren();
+    String(text || '').split(/\n+/).forEach(line => {
+      if (!line.trim()) return;
+      const p = document.createElement('p');
+      p.textContent = line.trim();
+      el.appendChild(p);
+    });
+  }
+  function toast(message) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    clearTimeout(toastTimer);
+    el.textContent = message;
+    el.hidden = false;
+    toastTimer = setTimeout(() => { el.hidden = true; }, 2200);
+  }
+
+  window.Review = {
+    STORE_KEY, TYPE_LABELS, recordAnswer, getWrongIds, chapterSummary,
+    overallSummary, clearStore, shuffle, chapterName, setMultiline, toast
+  };
+
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+  }
+})();
