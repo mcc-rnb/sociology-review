@@ -47,7 +47,8 @@
       return data.items.filter(x => x.ch === chapterNo && !done.has(x.id) && !excluded.has(x.id));
     }
     if (mode === 'wrong') return Review.shuffle(Review.getWrongIds().map(id => itemMap.get(id)).filter(Boolean));
-    return Review.shuffle(data.items).slice(0, 20);
+    const excluded = new Set(Review.getExcludedIds());
+    return Review.shuffle(data.items.filter(x => !excluded.has(x.id))).slice(0, 20);
   }
   function updateHeading() {
     if (mode === 'chapter') {
