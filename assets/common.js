@@ -39,6 +39,15 @@
     const valid = new Set((window.QUIZ_DATA?.items || []).map(x => x.id));
     return store.wrong.filter(id => valid.has(id));
   }
+  function getDoneIds() {
+    return Object.keys(store.stats).filter(id => (store.stats[id]?.attempts || 0) > 0);
+  }
+  function resetChapter(ch) {
+    const ids = new Set(chapterItems(ch).map(x => x.id));
+    Object.keys(store.stats).forEach(id => { if (ids.has(id)) delete store.stats[id]; });
+    store.wrong = store.wrong.filter(id => !ids.has(id));
+    saveStore();
+  }
   function chapterItems(ch) {
     return (window.QUIZ_DATA?.items || []).filter(x => x.ch === Number(ch));
   }
@@ -115,7 +124,7 @@
   }
 
   window.Review = {
-    STORE_KEY, TYPE_LABELS, recordAnswer, getWrongIds, chapterItems, chapterSummary,
+    STORE_KEY, TYPE_LABELS, recordAnswer, getWrongIds, getDoneIds, resetChapter, chapterItems, chapterSummary,
     overallSummary, clearStore, weakIdsForChapter, shuffle, chapterMeta,
     chapterLabel, chapterName, chapterFullTitle, setMultiline, toast
   };

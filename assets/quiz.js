@@ -36,7 +36,10 @@
     }
   }
   function buildQueue() {
-    if (mode === 'chapter') return data.items.filter(x => x.ch === chapterNo);
+    if (mode === 'chapter') {
+      const done = new Set(Review.getDoneIds());
+      return data.items.filter(x => x.ch === chapterNo && !done.has(x.id));
+    }
     if (mode === 'wrong') return Review.shuffle(Review.getWrongIds().map(id => itemMap.get(id)).filter(Boolean));
     return Review.shuffle(data.items).slice(0, 20);
   }
@@ -51,6 +54,13 @@
       $('quiz-title').textContent = '随机 20 题';
       $('quiz-mode-label').textContent = '全部单元混合练习';
     }
+    if (mode === 'chapter') {
+      const total = Review.chapterItems(chapterNo).length;
+      const done = Math.min(total, Math.max(0, total - queue.length + index + (answered ? 1 : 0)));
+      $('quiz-position').textContent = `已做 ${done} / ${total}`;
+      $('quiz-progress').style.width = `${total ? done / total * 100 : 0}%`;
+      return;
+    }
     const position = queue.length ? Math.min(index + 1, queue.length) : 0;
     $('quiz-position').textContent = `${position} / ${queue.length}`;
     $('quiz-progress').style.width = `${queue.length ? position / queue.length * 100 : 0}%`;
@@ -61,6 +71,7 @@
     empty.hidden = false;
     $('empty-action').href = 'index.html';
     $('empty-action').textContent = '返回首页';
+    delete $('empty-action').dataset.confirmReset;
     if (mode === 'wrong') {
       $('empty-title').textContent = '错题本是空的';
       $('empty-text').textContent = '做错的题会自动收进错题本，以后再集中重做。';
@@ -68,6 +79,20 @@
       $('empty-title').textContent = '暂时没有可练习的题';
       $('empty-text').textContent = '返回首页选择其他练习方式。';
     }
+  }
+  function showChapterComplete() {
+    const summary = Review.chapterSummary(chapterNo);
+    card.hidden = true;
+    resultCard.hidden = true;
+    empty.hidden = false;
+    $('empty-title').textContent = '本章已经刷完了';
+    $('empty-text').textContent = `本章 ${summary.total} 题全部做过，累计正确率 ${summary.accuracy === null ? 0 : summary.accuracy}%。错题可以去错题本重做；想从头再来，就点下面的按钮。`;
+    const action = $('empty-action');
+    action.href = `quiz.html?ch=${chapterNo}&reset=1`;
+    action.textContent = '重刷本章';
+    action.dataset.confirmReset = '1';
+    $('quiz-position').textContent = `已做 ${summary.done} / ${summary.total}`;
+    $('quiz-progress').style.width = '100%';
   }
   function addOptionState(button, text) {
     button.querySelector('.option-state').textContent = text;
@@ -145,6 +170,7 @@
     const item = currentItem();
     Review.recordAnswer(item.id, correct);
     results.push(correct);
+    updateHeading();
     nextButton.textContent = index === queue.length - 1 ? '查看结果' : '下一题';
     nextButton.hidden = false;
     showFeedback(correct, item);
@@ -184,15 +210,24 @@
     const wrong = results.length - correct;
     const score = results.length ? Math.round(correct / results.length * 100) : 0;
     const totalWrong = Review.getWrongIds().length;
-    $('quiz-position').textContent = `${queue.length} / ${queue.length}`;
+    if (mode === 'chapter') {
+      const summary = Review.chapterSummary(chapterNo);
+      $('quiz-position').textContent = `已做 ${summary.done} / ${summary.total}`;
+    } else {
+      $('quiz-position').textContent = `${queue.length} / ${queue.length}`;
+    }
     $('quiz-progress').style.width = '100%';
     $('result-score').textContent = `${score}%`;
     $('result-correct').textContent = correct;
     $('result-wrong').textContent = wrong;
     $('result-total-wrong').textContent = totalWrong;
-    $('result-title').textContent = score >= 80 ? '这一组掌握得不错' : score >= 60 ? '继续巩固易混点' : '先回头看要点，再练一组';
-    $('result-note').textContent = `本组共 ${results.length} 题，客观题按原卷答案判定；答错的题已进入错题本。`;
-    $('btn-again').textContent = '再来一组';
+    $('result-title').textContent = mode === 'chapter'
+      ? (score >= 80 ? '这一章掌握得不错' : score >= 60 ? '继续巩固易混点' : '先回头看要点，再练一组')
+      : (score >= 80 ? '这一组掌握得不错' : score >= 60 ? '继续巩固易混点' : '先回头看要点，再练一组');
+    $('result-note').textContent = mode === 'chapter'
+      ? `本次做了 ${results.length} 题，本章 ${Review.chapterItems(chapterNo).length} 题已全部刷完；答错的题已进入错题本。`
+      : `本组共 ${results.length} 题，客观题按原卷答案判定；答错的题已进入错题本。`;
+    $('btn-again').textContent = mode === 'chapter' ? '重刷本章' : '再来一组';
     const wrongLink = $('btn-do-wrong');
     if (totalWrong) {
       wrongLink.textContent = '做错题';
@@ -210,11 +245,21 @@
   }
   function initQuiz() {
     readMode();
+    const params = new URLSearchParams(location.search);
+    if (mode === 'chapter' && params.get('reset') === '1') {
+      Review.resetChapter(chapterNo);
+      history.replaceState(null, '', `quiz.html?ch=${chapterNo}`);
+    }
     queue = buildQueue();
     index = 0;
     results = [];
+    answered = false;
+    selected = new Set();
     updateHeading();
-    if (!queue.length) showEmpty(); else renderQuestion();
+    if (!queue.length) {
+      if (mode === 'chapter' && Review.chapterItems(chapterNo).length) showChapterComplete();
+      else showEmpty();
+    } else renderQuestion();
   }
 
   multiButton.addEventListener('click', gradeObjective);
@@ -230,8 +275,13 @@
     }
   });
   $('btn-again').addEventListener('click', () => {
+    if (mode === 'chapter' && !window.confirm('重刷本章会清空本章做题记录，确定吗？')) return;
+    if (mode === 'chapter') Review.resetChapter(chapterNo);
     initQuiz();
     window.scrollTo({ top: 0, behavior: 'auto' });
+  });
+  $('empty-action').addEventListener('click', event => {
+    if (event.currentTarget.dataset.confirmReset === '1' && !window.confirm('重刷本章会清空本章做题记录，确定吗？')) event.preventDefault();
   });
   $('btn-do-wrong').addEventListener('click', event => {
     if (event.currentTarget.getAttribute('aria-disabled') === 'true') event.preventDefault();
