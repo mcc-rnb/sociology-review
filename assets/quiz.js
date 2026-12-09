@@ -12,6 +12,8 @@
   const nextButton = $('btn-next');
   const multiButton = $('btn-confirm-multi');
   const excludeButton = $('btn-exclude');
+  const afterAnswerTools = $('after-answer-tools');
+  const excludeAfterButton = $('btn-exclude-after');
   const excludedPanel = $('excluded-panel');
   const excludedCount = $('excluded-count');
   const excludedList = $('excluded-list');
@@ -132,7 +134,8 @@
   }
   function excludeCurrent() {
     const item = currentItem();
-    if (!item || mode !== 'chapter' || answered) return;
+    if (!item || mode !== 'chapter') return;
+    if (answered) results.pop();
     Review.excludeQuestion(item.id);
     queue = queue.filter(x => x.id !== item.id);
     updateExcludedPanel();
@@ -195,6 +198,7 @@
     nextButton.hidden = true;
     multiButton.hidden = item.type !== 'multi';
     excludeButton.hidden = mode !== 'chapter';
+    afterAnswerTools.hidden = true;
     $('question-chapter').textContent = Review.chapterFullTitle(item.ch);
     $('question-type').textContent = Review.TYPE_LABELS[item.type] || item.type;
     prompt.replaceChildren();
@@ -226,6 +230,13 @@
     nextButton.textContent = index === queue.length - 1 ? '查看结果' : '下一题';
     nextButton.hidden = false;
     showFeedback(correct, item);
+    excludeButton.hidden = true;
+    afterAnswerTools.hidden = mode !== 'chapter';
+    window.setTimeout(() => {
+      if (nextButton.hidden) return;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      nextButton.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
+    }, 140);
   }
   function gradeObjective() {
     const item = currentItem();
@@ -252,7 +263,6 @@
       }
     });
     multiButton.hidden = true;
-    excludeButton.hidden = true;
     finishAnswer(correct);
   }
   function showResult() {
@@ -323,6 +333,7 @@
 
   multiButton.addEventListener('click', gradeObjective);
   excludeButton.addEventListener('click', excludeCurrent);
+  excludeAfterButton.addEventListener('click', excludeCurrent);
   restoreAllButton.addEventListener('click', () => {
     if (mode !== 'chapter') return;
     Review.restoreChapterExclusions(chapterNo);

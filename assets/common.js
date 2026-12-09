@@ -49,6 +49,8 @@
   }
   function excludeQuestion(id) {
     if (!store.excluded.includes(id)) store.excluded.push(id);
+    delete store.stats[id];
+    store.wrong = store.wrong.filter(x => x !== id);
     saveStore();
   }
   function restoreQuestion(id) {
