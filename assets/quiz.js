@@ -133,11 +133,10 @@
   function excludeCurrent() {
     const item = currentItem();
     if (!item || mode !== 'chapter' || answered) return;
-    if (!window.confirm('把这道题标记为太简单并从本章剔除？以后刷本章不再出现，可在“已剔除”里恢复。')) return;
     Review.excludeQuestion(item.id);
     queue = queue.filter(x => x.id !== item.id);
     updateExcludedPanel();
-    Review.toast('已剔除，本章不再出现');
+    Review.toast('已剔除，可在页面顶部恢复');
     if (!queue.length) {
       showChapterComplete();
     } else {

@@ -107,8 +107,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, summary:focus-visibl
 .question-prompt p { margin: 0 0 10px; }
 .question-prompt p:last-child { margin-bottom: 0; }
 .question-tools { display: flex; justify-content: flex-end; margin: 2px 0 10px; }
-.exclude-button { min-height: 32px; padding: 2px 0; color: var(--muted); font-size: 12px; }
-.exclude-button:hover { color: var(--wrong); }
+.exclude-button { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 7px 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--muted); cursor: pointer; font-size: 13px; font-weight: 600; }
+.exclude-button::before { content: "×"; color: var(--wrong); font-size: 17px; line-height: 1; }
+.exclude-button:hover, .exclude-button:focus-visible { border-color: var(--wrong); background: var(--wrong-soft); color: var(--wrong); }
 .excluded-panel { margin: 0 0 18px; padding: 12px 16px; border: 1px dashed var(--line); border-radius: var(--radius); background: var(--surface-soft); }
 .excluded-panel summary { cursor: pointer; color: var(--muted); font-size: 13px; list-style: none; }
 .excluded-panel summary::-webkit-details-marker { display: none; }
