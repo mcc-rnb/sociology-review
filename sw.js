@@ -1,10 +1,9 @@
-/* 静态资源与已保存的AI题可离线使用；生成新AI题必须联网。 */
-const CACHE = 'sociology-review-v6';
+/* 静态页面与题库可离线使用；答题记录保存在本机 */
+const CACHE = 'xi-review-v1';
 const CORE = [
-  './', './index.html', './quiz.html', './guide.html', './ai.html',
+  './', './index.html', './quiz.html', './guide.html',
   './assets/styles.css', './assets/common.js', './assets/home.js',
-  './assets/quiz.js', './assets/guide.js', './assets/ai-config.js',
-  './assets/ai.js', './assets/ai-page.js',
+  './assets/quiz.js', './assets/guide.js',
   './data/questions.js', './data/guide.js'
 ];
 self.addEventListener('install', event => {
@@ -13,7 +12,9 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(key => key.startsWith('sociology-review-') && key !== CACHE).map(key => caches.delete(key))))
+      .then(keys => Promise.all(keys
+        .filter(key => (key.startsWith('xi-review-') || key.startsWith('sociology-review-')) && key !== CACHE)
+        .map(key => caches.delete(key))))
       .then(() => self.clients.claim())
   );
 });

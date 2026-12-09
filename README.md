@@ -1,104 +1,60 @@
-# 社会调查原理与方法 · 复习站
+# 习近平新时代中国特色社会主义思想概论 · 期末自测复习站
 
-手机优先的课程复习站，覆盖第一至第十章，共141道原题。第十一章不考、未收录。新增“本章继续练”AI拓展练习；AI题与原题库分开保存、分开统计。
+公开访问：<https://mcc-rnb.github.io/sociology-review/>
 
-## 页面与入口
+> 仓库名沿用早期的 `sociology-review`，与当前内容无关。
 
-- `index.html`：首页、十章目录、原题进度和原错题本。
-- `quiz.html`：章节练习、随机20题、错题重做及AI题作答。
-- `guide.html`：七节点研究主线、六组对照表、十二张难点卡与搜索。
-- `ai.html?ch=6`：第六章AI练习设置；替换数字可选择第一至第十章。
+## 内容范围
 
-原题入口：
+- 依据：`2024秋季学期《习近平新时代中国特色社会主义思想概论》期末自测题`（72页PDF，WPS导出）。
+- 覆盖：导论、第一章至第十二章、第十七章，共 14 个单元、363 题（单选 216、多选 147）。
+- 不含：第十三至第十六章（按使用者要求未收录）。
+- 答案：按原卷印出的答案录入，**没有补写解析**；原卷个别题目答案可能存在争议，页面已注明“仅作复习参考”。
 
-- `quiz.html?ch=1`：第一章练习。
-- `quiz.html?mode=random`：随机20题。
-- `quiz.html?mode=wrong`：原题错题重做。
+## 功能
 
-## 本章继续练
+- 按单元练习、随机 20 题、错题本（答对自动移出）。
+- 答错即时显示正确选项及选项原文。
+- 做题进度、错题只保存在浏览器 localStorage（键名 `xiThoughtReview.v1`），不上传。
+- 支持离线访问：Service Worker 缓存页面与题库。
+- 手机端适配、深色模式跟随系统。
 
-- 默认5题，可切换10题；支持混合、客观题、主观题及指定题型。
-- 练习方向包括薄弱点优先、易混概念、新情境和综合覆盖。
-- 浏览器只提交本章薄弱原题ID和近期AI题干用于检索、避重，不上传完整学习记录。
-- 服务端以课程课件和配套题库为主依据；用户上传的2008年第一版扫描书只在重合概念上补充，并明确标注PDF页码。
-- 没有导入或冒充第五版全文。公开检索到的第五版书目信息只用于核对版本。
-- 模型生成后独立审校一次，再由程序检查题量、题型、选项、答案格式、来源、重复题及已发现的方法论错误。
-- AI自动复核仍可能有误，题目只作拓展复习参考，不是老师原题或权威评分。
-- 生成失败、超时或知识库未配置时，不影响原题库、离线练习和已保存AI题。
-- 每组AI题可单独删除；其独立作答记录同时删除，原141题记录不变。
+## 本地预览
 
-## 本地存储
+```bash
+cd sociology-review
+python3 -m http.server 8080
+# 打开 http://localhost:8080/
+```
 
-- 原141题：`sociologyReview.v1`。
-- AI题组、AI统计和AI错题：`sociologyReview.ai.v1`，最多保留20组。
-- AI访问码：仅保存在当前标签页的 `sessionStorage`，不会写入长期学习记录。
-
-两套存储互不合并，AI作答不会增加首页原141题的已做数、正确率或原错题数。
+直接双击 `index.html` 也能做题，但 Service Worker 不会生效。
 
 ## 目录
 
 ```text
-index.html / quiz.html / guide.html / ai.html
-assets/
-  styles.css / common.js / home.js / quiz.js / guide.js
-  ai-config.js / ai.js / ai-page.js
-data/
-  questions.js / questions.json / guide.js
-server/
-  index.mjs / core.mjs / test.mjs
-  scripts/build_knowledge.py / build-worker.mjs
-  private/knowledge.json   # 私有构建产物，禁止公开提交
-worker/
-  index.mjs / README.md
-  knowledge.generated.mjs  # 私有构建产物，禁止公开提交
-sw.js / wrangler.toml / README.md
+index.html          首页：进度概况、单元列表
+quiz.html           刷题页：章节 / 随机 / 错题
+guide.html          要点页：复习主线、易混对照、要点卡
+data/questions.js   题库（生成产物，勿手改）
+data/guide.js       要点页内容
+assets/             样式与页面逻辑
+sw.js               离线缓存
+server/ worker/ functions/  早期“社会调查”科目的AI服务代码，本版未启用
 ```
 
-原静态站不需要npm、数据库、外部字体或CDN。生成新AI题必须联网并连接私有服务；已缓存页面和已保存AI题可离线打开。
+## 题库维护
 
-## 本地预览原题库
+题库由原始 PDF 解析后人工清洗生成，字段结构：
 
-```bash
-python3 -m http.server 8000
+```js
+{ id, ch, type: 'single' | 'multi', q, opts: ['A选项', ...], ans: 'AC' }
 ```
 
-打开 `http://localhost:8000/`。HTML也可直接双击打开，`file://` 下可刷原题；Service Worker需要HTTP/HTTPS环境。
+- `ch`：0 表示导论，其余为真实章号（1—12、17）。
+- `ans`：选项字母，多选按字母升序拼接。
+- 修改后同步更新 `data/questions.json` 与页面统计数字。
 
-## 本地启动AI版
+## 说明
 
-1. 准备私有 `server/private/knowledge.json`。
-2. 将 `.env.example` 复制为 `server/.env`，填入DeepSeek服务端密钥；不要把真实文件提交到Git。
-3. 运行：
-
-```bash
-node server/index.mjs
-```
-
-4. 打开 `http://localhost:8787/`，从章节结算页进入“本章继续练”。
-
-知识库构建方式见 `server/README.md`。真实密钥、`.dev.vars`、私有OCR知识库和Worker生成知识库均被 `.gitignore` 排除。
-
-## 测试
-
-```bash
-node --test server/test.mjs
-```
-
-测试覆盖请求边界、课程检索、结构校验、重复题、多选答案、已发现的方法论错误、上游超时及真实二次审校调用流程。浏览器验收还覆盖了真实生成、五题作答、独立结算、历史重做、单组删除、服务停止后的离线查看和原141题统计隔离。
-
-注意：原141题完成了结构校验，不应据此声称逐题完成学术审校；单元测试也不能替代对真实模型输出的人工抽查。
-
-## 部署
-
-仓库：`mcc-rnb/sociology-review`（Public）。GitHub Pages设置为 `Deploy from a branch → main → /(root)`，静态站地址为 `https://mcc-rnb.github.io/sociology-review/`。
-
-GitHub Pages不能运行私有AI后端。当前生产AI使用Cloudflare Pages Functions，地址为 `https://sociology-review-api.pages.dev`；`functions/api/[[path]].js` 复用同一套生成与校验核心，私有知识库在部署前本地打包。线上生成需要访问码，访问码不进入仓库。
-
-也支持以下备用方式：
-
-- 将 `server/index.mjs` 部署到支持长期Node进程的HTTPS平台。
-- 使用 `wrangler.toml` 与 `worker/index.mjs` 部署独立Cloudflare Worker。
-
-重新部署或更换平台时，只在 `assets/ai-config.js` 修改AI服务的HTTPS根地址，不能填写API密钥。Pages Functions的部署步骤见 `worker/README.md`。
-
-修改页面、脚本、样式或数据后，应更新 `sw.js` 顶部缓存版本号，避免旧设备继续使用过期资源。
+- 本项目只用于个人与朋友的课程复习，题目与答案版权归原编写者。
+- 早期“社会调查原理与方法”版本仍保留在 Git 历史中（提交 `cc11010` 及更早），如需恢复可从中取回。

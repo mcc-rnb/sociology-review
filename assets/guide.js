@@ -12,7 +12,7 @@
   function chapterLinks(chapters) {
     const box = make('div', 'flow-links');
     chapters.forEach(ch => {
-      const a = make('a', '', `第${ch}章练习 →`);
+      const a = make('a', '', `${Review.chapterLabel(ch)}练习 →`);
       a.href = `quiz.html?ch=${ch}`;
       box.appendChild(a);
     });

@@ -15,6 +15,7 @@
     const overall = Review.overallSummary();
     document.getElementById('stat-done').textContent = overall.done;
     document.getElementById('stat-wrong').textContent = overall.wrong;
+    document.getElementById('stat-total').textContent = overall.total;
     document.getElementById('wrong-link-count').textContent = `${overall.wrong} 题`;
     clearButton.disabled = overall.done === 0 && overall.wrong === 0;
     list.replaceChildren();
@@ -23,11 +24,11 @@
       const summary = Review.chapterSummary(chapter.no);
       const link = make('a', 'chapter-row');
       link.href = `quiz.html?ch=${chapter.no}`;
-      link.setAttribute('aria-label', `第${chapter.no}章 ${chapter.name}，${summary.total}题，已做${summary.done}题`);
-      link.appendChild(make('span', 'chapter-no', String(chapter.no).padStart(2, '0')));
+      link.setAttribute('aria-label', `${chapter.label} ${chapter.title || chapter.name}，${summary.total}题，已做${summary.done}题`);
+      link.appendChild(make('span', 'chapter-no', chapter.no === 0 ? '导' : String(chapter.no).padStart(2, '0')));
 
       const copy = make('span', 'chapter-copy');
-      copy.appendChild(make('span', 'chapter-name', chapter.name));
+      copy.appendChild(make('span', 'chapter-name', chapter.no === 0 ? '导论' : `${chapter.label} ${chapter.title || chapter.name}`));
       const meta = summary.attempts
         ? `${summary.total} 题 · 已做 ${summary.done}/${summary.total} · 正确率 ${summary.accuracy}%`
         : `${summary.total} 题 · 尚未开始`;

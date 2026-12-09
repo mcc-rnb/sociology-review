@@ -1,12 +1,9 @@
-/* 社会调查复习站：共享状态、题库工具与离线缓存 */
+/* 习近平新时代中国特色社会主义思想概论复习站：共享状态、题库工具与离线缓存 */
 (function () {
   'use strict';
 
-  const STORE_KEY = 'sociologyReview.v1';
-  const TYPE_LABELS = {
-    single: '单项选择', multi: '多项选择', term: '名词解释',
-    short: '简答', material: '材料分析', essay: '论述'
-  };
+  const STORE_KEY = 'xiThoughtReview.v1';
+  const TYPE_LABELS = { single: '单项选择', multi: '多项选择' };
   let toastTimer = null;
 
   function freshStore() { return { version: 1, stats: {}, wrong: [] }; }
@@ -42,8 +39,11 @@
     const valid = new Set((window.QUIZ_DATA?.items || []).map(x => x.id));
     return store.wrong.filter(id => valid.has(id));
   }
+  function chapterItems(ch) {
+    return (window.QUIZ_DATA?.items || []).filter(x => x.ch === Number(ch));
+  }
   function chapterSummary(ch) {
-    const items = (window.QUIZ_DATA?.items || []).filter(x => x.ch === ch);
+    const items = chapterItems(ch);
     let attempts = 0, correct = 0, done = 0;
     items.forEach(item => {
       const s = store.stats[item.id];
@@ -62,8 +62,7 @@
   function clearStore() { store = freshStore(); saveStore(); }
   function weakIdsForChapter(ch) {
     const wrong = new Set(getWrongIds());
-    return (window.QUIZ_DATA?.items || [])
-      .filter(x => x.ch === ch)
+    return chapterItems(ch)
       .map(item => {
         const s = store.stats[item.id] || { attempts: 0, correct: 0 };
         const misses = Math.max(0, (s.attempts || 0) - (s.correct || 0));
@@ -81,8 +80,21 @@
     }
     return arr;
   }
+  function chapterMeta(no) {
+    return (window.QUIZ_DATA?.chapters || []).find(c => c.no === Number(no)) || null;
+  }
+  function chapterLabel(no) {
+    return chapterMeta(no)?.label || `第${no}章`;
+  }
   function chapterName(no) {
-    return window.QUIZ_DATA?.chapters.find(c => c.no === no)?.name || `第${no}章`;
+    const meta = chapterMeta(no);
+    if (!meta) return `第${no}章`;
+    return meta.no === 0 ? '导论' : (meta.title || meta.name);
+  }
+  function chapterFullTitle(no) {
+    const meta = chapterMeta(no);
+    if (!meta) return `第${no}章`;
+    return meta.no === 0 ? '导论' : `${meta.label} ${meta.title || meta.name}`;
   }
   function setMultiline(el, text) {
     el.replaceChildren();
@@ -103,8 +115,9 @@
   }
 
   window.Review = {
-    STORE_KEY, TYPE_LABELS, recordAnswer, getWrongIds, chapterSummary,
-    overallSummary, clearStore, weakIdsForChapter, shuffle, chapterName, setMultiline, toast
+    STORE_KEY, TYPE_LABELS, recordAnswer, getWrongIds, chapterItems, chapterSummary,
+    overallSummary, clearStore, weakIdsForChapter, shuffle, chapterMeta,
+    chapterLabel, chapterName, chapterFullTitle, setMultiline, toast
   };
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {

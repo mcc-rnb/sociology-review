@@ -4,19 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#f6f3ec">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234c4b86'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='36' fill='white'%3ES%3C/text%3E%3C/svg%3E">
-  <meta name="description" content="社会调查原理与方法刷题：章节练习、随机20题和错题重做。">
-  <title>刷题 · 社会调查原理与方法复习站</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237a2f2f'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='36' fill='white'%3E%E4%B9%A0%3C/text%3E%3C/svg%3E">
+  <meta name="description" content="习近平新时代中国特色社会主义思想概论刷题：分单元练习、随机20题和错题重做。">
+  <title>刷题 · 习近平新时代中国特色社会主义思想概论</title>
   <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
   <a class="skip-link" href="#main">跳到题目</a>
   <header class="site-header shell compact-header">
     <a class="brand" href="index.html" aria-label="返回复习站首页">
-      <span class="brand-mark">社</span>
-      <span class="brand-name">社会调查原理与方法</span>
+      <span class="brand-mark">习</span>
+      <span class="brand-name">习近平新时代中国特色社会主义思想概论</span>
     </a>
-    <p class="header-sub">期末复习 · 刷题</p>
+    <p class="header-sub">期末自测 · 刷题</p>
   </header>
 
   <main id="main" class="shell page-main quiz-page">
@@ -30,26 +30,15 @@
     <section id="quiz-empty" class="empty-state" hidden>
       <span class="empty-symbol" aria-hidden="true">✓</span>
       <h2 id="empty-title">错题本是空的</h2>
-      <p id="empty-text">答错或自评“没记住”的题，会出现在这里。</p>
+      <p id="empty-text">做错的题会自动收进错题本，以后再集中重做。</p>
       <a id="empty-action" class="button primary-button" href="index.html">返回首页</a>
     </section>
 
     <section id="question-card" class="question-card" hidden>
       <div class="question-meta"><span id="question-chapter"></span><span id="question-type" class="type-badge"></span></div>
-      <div id="question-source" class="question-source" hidden></div>
       <div id="question-prompt" class="question-prompt"></div>
       <div id="option-list" class="option-list"></div>
-      <div id="material-questions" class="material-questions"></div>
       <button id="btn-confirm-multi" class="button primary-button full-button" type="button" hidden>确认答案</button>
-      <button id="btn-reveal" class="button secondary-button full-button" type="button" hidden>我想好了，看答案</button>
-      <div id="answer-panel" class="answer-panel" hidden></div>
-      <div id="self-assessment" class="self-assessment" hidden>
-        <p>对照参考答案，这次你记住了吗？</p>
-        <div class="self-buttons">
-          <button id="btn-known" class="button known-button" type="button">会了</button>
-          <button id="btn-unknown" class="button unknown-button" type="button">没记住</button>
-        </div>
-      </div>
       <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>
       <button id="btn-next" class="button primary-button full-button next-button" type="button" hidden>下一题</button>
     </section>
@@ -59,12 +48,11 @@
       <h2 id="result-title">复习结果</h2>
       <div class="score-ring"><span id="result-score">0%</span><small>正确率</small></div>
       <div class="result-stats">
-        <div><span id="result-correct">0</span><small>答对 / 会了</small></div>
+        <div><span id="result-correct">0</span><small>答对</small></div>
         <div><span id="result-wrong">0</span><small>本组错题</small></div>
         <div><span id="result-total-wrong">0</span><small id="result-wrong-label">错题本总数</small></div>
       </div>
       <p id="result-note" class="result-note"></p>
-      <div id="ai-result-entry" class="ai-next-step" hidden><span>还想继续练本章？</span><a id="btn-ai-continue" href="ai.html">让AI依据课程资料再出5题 →</a></div>
       <div class="result-actions">
         <button id="btn-again" class="button primary-button" type="button">再来一组</button>
         <a id="btn-do-wrong" class="button secondary-button" href="quiz.html?mode=wrong">做错题</a>
@@ -76,13 +64,11 @@
   <nav class="bottom-nav" aria-label="主要导航">
     <a href="index.html"><span class="nav-icon" aria-hidden="true">⌂</span><span>首页</span></a>
     <a class="active" href="quiz.html?mode=random" aria-current="page"><span class="nav-icon" aria-hidden="true">✓</span><span>刷题</span></a>
-    <a href="guide.html"><span class="nav-icon" aria-hidden="true">☷</span><span>思路</span></a>
+    <a href="guide.html"><span class="nav-icon" aria-hidden="true">☷</span><span>要点</span></a>
   </nav>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   <script src="data/questions.js"></script>
   <script src="assets/common.js"></script>
-  <script src="assets/ai-config.js"></script>
-  <script src="assets/ai.js"></script>
   <script src="assets/quiz.js"></script>
 </body>
 </html>
