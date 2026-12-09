@@ -1,25 +1,52 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#f6f3ec">
+  <meta name="theme-color" content="#121418">
   <script>
     (function () {
+      var root = document.documentElement, key = 'xiThoughtTheme.v2';
+      function paint(theme, persist) {
+        var dark = theme !== 'light';
+        root.setAttribute('data-theme', dark ? 'dark' : 'light');
+        root.style.colorScheme = dark ? 'dark' : 'light';
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark ? '#121418' : '#f6f3ec');
+        var button = document.getElementById('theme-toggle');
+        if (button) {
+          var next = dark ? '日间模式' : '夜间模式';
+          button.setAttribute('aria-pressed', dark ? 'true' : 'false');
+          button.setAttribute('aria-label', '切换到' + next);
+          button.setAttribute('title', '切换到' + next);
+          var icon = button.querySelector('.theme-toggle-icon');
+          var label = button.querySelector('.theme-toggle-label');
+          if (icon) icon.textContent = dark ? '☀' : '☾';
+          if (label) label.textContent = dark ? '日间' : '夜间';
+        }
+        if (persist) { try { localStorage.setItem(key, dark ? 'dark' : 'light'); } catch (e) {} }
+      }
       var saved = null;
-      try { saved = localStorage.getItem('xiThoughtTheme'); } catch (e) {}
-      var dark = saved === 'dark' || saved === 'light'
-        ? saved === 'dark'
-        : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
-      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-      var meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', dark ? '#121418' : '#f6f3ec');
+      try { saved = localStorage.getItem(key); } catch (e) {}
+      paint(saved === 'light' ? 'light' : 'dark', false);
+      document.addEventListener('click', function (event) {
+        var target = event.target;
+        var button = target && target.closest ? target.closest('#theme-toggle') : null;
+        if (!button) return;
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation();
+        paint(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true);
+      }, true);
+      document.addEventListener('DOMContentLoaded', function () {
+        paint(root.getAttribute('data-theme') === 'dark' ? 'dark' : 'light', false);
+      });
     })();
   </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237a2f2f'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='36' fill='white'%3E%E4%B9%A0%3C/text%3E%3C/svg%3E">
   <meta name="description" content="习近平新时代中国特色社会主义思想概论期末复习站：十四个单元题库、随机练习与错题重做。">
   <title>首页 · 习近平新时代中国特色社会主义思想概论</title>
-  <link rel="stylesheet" href="assets/styles.css">
+  <link rel="stylesheet" href="assets/styles.css?v=9">
 </head>
 <body>
   <a class="skip-link" href="#main">跳到主要内容</a>
@@ -29,9 +56,9 @@
         <span class="brand-mark">习</span>
         <span class="brand-name">习近平新时代中国特色社会主义思想概论</span>
       </a>
-      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换到夜间模式" aria-pressed="false" title="切换到夜间模式">
-        <span class="theme-toggle-icon" aria-hidden="true">☾</span>
-        <span class="theme-toggle-label">夜间</span>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换到日间模式" aria-pressed="true" title="切换到日间模式">
+        <span class="theme-toggle-icon" aria-hidden="true">☀</span>
+        <span class="theme-toggle-label">日间</span>
       </button>
     </div>
     <p class="header-sub">2024秋季 · 期末自测</p>
@@ -93,7 +120,7 @@
   </nav>
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   <script src="data/questions.js"></script>
-  <script src="assets/common.js"></script>
+  <script src="assets/common.js?v=9"></script>
   <script src="assets/home.js"></script>
 </body>
 </html>

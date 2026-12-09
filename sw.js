@@ -1,8 +1,8 @@
 /* 静态页面与题库可离线使用；答题记录保存在本机 */
-const CACHE = 'xi-review-v8';
+const CACHE = 'xi-review-v9';
 const CORE = [
   './', './index.html', './quiz.html', './guide.html',
-  './assets/styles.css', './assets/common.js', './assets/home.js',
+  './assets/styles.css?v=9', './assets/common.js?v=9', './assets/home.js',
   './assets/quiz.js', './assets/guide.js',
   './data/questions.js', './data/guide.js'
 ];

@@ -21,49 +21,6 @@
   }
   let store = loadStore();
 
-  const THEME_KEY = 'xiThoughtTheme';
-  const THEME_META = { light: '#f6f3ec', dark: '#121418' };
-  function themeIsDark() {
-    return document.documentElement.getAttribute('data-theme') === 'dark';
-  }
-  function applyTheme(theme, persist) {
-    const dark = theme === 'dark';
-    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
-    document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', dark ? THEME_META.dark : THEME_META.light);
-    const button = document.getElementById('theme-toggle');
-    if (button) {
-      const nextLabel = dark ? '日间模式' : '夜间模式';
-      button.setAttribute('aria-pressed', dark ? 'true' : 'false');
-      button.setAttribute('aria-label', `切换到${nextLabel}`);
-      button.setAttribute('title', `切换到${nextLabel}`);
-      const icon = button.querySelector('.theme-toggle-icon');
-      const label = button.querySelector('.theme-toggle-label');
-      if (icon) icon.textContent = dark ? '☀' : '☾';
-      if (label) label.textContent = dark ? '日间' : '夜间';
-    }
-    if (persist) {
-      try { localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light'); } catch (e) { /* 隐私模式下只当次生效 */ }
-    }
-  }
-  function initTheme() {
-    applyTheme(themeIsDark() ? 'dark' : 'light', false);
-    const button = document.getElementById('theme-toggle');
-    if (button) {
-      button.addEventListener('click', () => applyTheme(themeIsDark() ? 'light' : 'dark', true));
-    }
-    const media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-    if (!media) return;
-    const onSystemChange = event => {
-      let saved = null;
-      try { saved = localStorage.getItem(THEME_KEY); } catch (e) {}
-      if (!saved) applyTheme(event.matches ? 'dark' : 'light', false);
-    };
-    if (media.addEventListener) media.addEventListener('change', onSystemChange);
-    else if (media.addListener) media.addListener(onSystemChange);
-  }
-
   function saveStore() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) { /* 存储不可用时仍可当次答题 */ }
   }
@@ -193,8 +150,6 @@
     overallSummary, clearStore, weakIdsForChapter, shuffle, chapterMeta,
     chapterLabel, chapterName, chapterFullTitle, setMultiline, toast
   };
-
-  initTheme();
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
