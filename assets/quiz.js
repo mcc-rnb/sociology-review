@@ -11,6 +11,11 @@
   const feedback = $('feedback');
   const nextButton = $('btn-next');
   const multiButton = $('btn-confirm-multi');
+  const excludeButton = $('btn-exclude');
+  const excludedPanel = $('excluded-panel');
+  const excludedCount = $('excluded-count');
+  const excludedList = $('excluded-list');
+  const restoreAllButton = $('btn-restore-all');
   let mode = 'random', chapterNo = null, queue = [], index = 0, results = [];
   let answered = false, selected = new Set();
 
@@ -38,7 +43,8 @@
   function buildQueue() {
     if (mode === 'chapter') {
       const done = new Set(Review.getDoneIds());
-      return data.items.filter(x => x.ch === chapterNo && !done.has(x.id));
+      const excluded = new Set(Review.getExcludedIds());
+      return data.items.filter(x => x.ch === chapterNo && !done.has(x.id) && !excluded.has(x.id));
     }
     if (mode === 'wrong') return Review.shuffle(Review.getWrongIds().map(id => itemMap.get(id)).filter(Boolean));
     return Review.shuffle(data.items).slice(0, 20);
@@ -55,10 +61,9 @@
       $('quiz-mode-label').textContent = '全部单元混合练习';
     }
     if (mode === 'chapter') {
-      const total = Review.chapterItems(chapterNo).length;
-      const done = Math.min(total, Math.max(0, total - queue.length + index + (answered ? 1 : 0)));
-      $('quiz-position').textContent = `已做 ${done} / ${total}`;
-      $('quiz-progress').style.width = `${total ? done / total * 100 : 0}%`;
+      const summary = Review.chapterSummary(chapterNo);
+      $('quiz-position').textContent = `已做 ${summary.done} / ${summary.total}`;
+      $('quiz-progress').style.width = `${summary.total ? summary.done / summary.total * 100 : 0}%`;
       return;
     }
     const position = queue.length ? Math.min(index + 1, queue.length) : 0;
@@ -85,14 +90,60 @@
     card.hidden = true;
     resultCard.hidden = true;
     empty.hidden = false;
-    $('empty-title').textContent = '本章已经刷完了';
-    $('empty-text').textContent = `本章 ${summary.total} 题全部做过，累计正确率 ${summary.accuracy === null ? 0 : summary.accuracy}%。错题可以去错题本重做；想从头再来，就点下面的按钮。`;
     const action = $('empty-action');
-    action.href = `quiz.html?ch=${chapterNo}&reset=1`;
-    action.textContent = '重刷本章';
-    action.dataset.confirmReset = '1';
-    $('quiz-position').textContent = `已做 ${summary.done} / ${summary.total}`;
+    if (!summary.total) {
+      $('empty-title').textContent = '本章题目都已剔除';
+      $('empty-text').textContent = `本章 ${summary.excluded} 题都被标记为太简单并剔除。想重新练，就点下面的按钮恢复。`;
+      action.href = `quiz.html?ch=${chapterNo}&restore=1`;
+      action.textContent = '恢复全部剔除';
+      delete action.dataset.confirmReset;
+    } else {
+      $('empty-title').textContent = '本章已经刷完了';
+      $('empty-text').textContent = `本章 ${summary.total} 题全部做过${summary.excluded ? `（另有 ${summary.excluded} 题已剔除）` : ''}，累计正确率 ${summary.accuracy === null ? 0 : summary.accuracy}%。错题可以去错题本重做；想从头再来，就点下面的按钮。`;
+      action.href = `quiz.html?ch=${chapterNo}&reset=1`;
+      action.textContent = '重刷本章';
+      action.dataset.confirmReset = '1';
+    }
+    $('quiz-position').textContent = summary.total ? `已做 ${summary.done} / ${summary.total}` : `已剔除 ${summary.excluded} 题`;
     $('quiz-progress').style.width = '100%';
+  }
+  function updateExcludedPanel() {
+    if (mode !== 'chapter') { excludedPanel.hidden = true; return; }
+    const excludedSet = new Set(Review.getExcludedIds());
+    const items = Review.chapterItems(chapterNo).filter(x => excludedSet.has(x.id));
+    excludedPanel.hidden = items.length === 0;
+    excludedCount.textContent = items.length;
+    excludedList.replaceChildren();
+    items.forEach(item => {
+      const row = make('div', 'excluded-item');
+      const text = item.q.replace(/\s+/g, ' ').trim();
+      row.appendChild(make('p', '', text.length > 46 ? `${text.slice(0, 46)}…` : text));
+      const button = make('button', 'text-button', '恢复');
+      button.type = 'button';
+      button.addEventListener('click', () => {
+        Review.restoreQuestion(item.id);
+        initQuiz();
+        Review.toast('已恢复这道题');
+      });
+      row.appendChild(button);
+      excludedList.appendChild(row);
+    });
+  }
+  function excludeCurrent() {
+    const item = currentItem();
+    if (!item || mode !== 'chapter' || answered) return;
+    if (!window.confirm('把这道题标记为太简单并从本章剔除？以后刷本章不再出现，可在“已剔除”里恢复。')) return;
+    Review.excludeQuestion(item.id);
+    queue = queue.filter(x => x.id !== item.id);
+    updateExcludedPanel();
+    Review.toast('已剔除，本章不再出现');
+    if (!queue.length) {
+      showChapterComplete();
+    } else {
+      if (index >= queue.length) index = queue.length - 1;
+      renderQuestion();
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
   }
   function addOptionState(button, text) {
     button.querySelector('.option-state').textContent = text;
@@ -143,6 +194,7 @@
     feedback.replaceChildren();
     nextButton.hidden = true;
     multiButton.hidden = item.type !== 'multi';
+    excludeButton.hidden = mode !== 'chapter';
     $('question-chapter').textContent = Review.chapterFullTitle(item.ch);
     $('question-type').textContent = Review.TYPE_LABELS[item.type] || item.type;
     prompt.replaceChildren();
@@ -200,6 +252,7 @@
       }
     });
     multiButton.hidden = true;
+    excludeButton.hidden = true;
     finishAnswer(correct);
   }
   function showResult() {
@@ -224,8 +277,9 @@
     $('result-title').textContent = mode === 'chapter'
       ? (score >= 80 ? '这一章掌握得不错' : score >= 60 ? '继续巩固易混点' : '先回头看要点，再练一组')
       : (score >= 80 ? '这一组掌握得不错' : score >= 60 ? '继续巩固易混点' : '先回头看要点，再练一组');
+    const chapterSummary = mode === 'chapter' ? Review.chapterSummary(chapterNo) : null;
     $('result-note').textContent = mode === 'chapter'
-      ? `本次做了 ${results.length} 题，本章 ${Review.chapterItems(chapterNo).length} 题已全部刷完；答错的题已进入错题本。`
+      ? `本次做了 ${results.length} 题，本章 ${chapterSummary.total} 题已全部刷完${chapterSummary.excluded ? `（另有 ${chapterSummary.excluded} 题已剔除）` : ''}；答错的题已进入错题本。`
       : `本组共 ${results.length} 题，客观题按原卷答案判定；答错的题已进入错题本。`;
     $('btn-again').textContent = mode === 'chapter' ? '重刷本章' : '再来一组';
     const wrongLink = $('btn-do-wrong');
@@ -250,6 +304,10 @@
       Review.resetChapter(chapterNo);
       history.replaceState(null, '', `quiz.html?ch=${chapterNo}`);
     }
+    if (mode === 'chapter' && params.get('restore') === '1') {
+      Review.restoreChapterExclusions(chapterNo);
+      history.replaceState(null, '', `quiz.html?ch=${chapterNo}`);
+    }
     queue = buildQueue();
     index = 0;
     results = [];
@@ -260,9 +318,17 @@
       if (mode === 'chapter' && Review.chapterItems(chapterNo).length) showChapterComplete();
       else showEmpty();
     } else renderQuestion();
+    updateExcludedPanel();
   }
 
   multiButton.addEventListener('click', gradeObjective);
+  excludeButton.addEventListener('click', excludeCurrent);
+  restoreAllButton.addEventListener('click', () => {
+    if (mode !== 'chapter') return;
+    Review.restoreChapterExclusions(chapterNo);
+    initQuiz();
+    Review.toast('已恢复本章全部剔除');
+  });
   nextButton.addEventListener('click', () => {
     if (!answered) return;
     if (index < queue.length - 1) {

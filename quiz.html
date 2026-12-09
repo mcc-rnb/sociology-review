@@ -27,6 +27,12 @@
       <div class="progress-track" aria-hidden="true"><span id="quiz-progress" class="progress-fill"></span></div>
     </section>
 
+    <details id="excluded-panel" class="excluded-panel" hidden>
+      <summary>本章已剔除 <span id="excluded-count">0</span> 题 · 点开可恢复</summary>
+      <div id="excluded-list"></div>
+      <div class="excluded-actions"><button id="btn-restore-all" class="text-button" type="button">全部恢复</button></div>
+    </details>
+
     <section id="quiz-empty" class="empty-state" hidden>
       <span class="empty-symbol" aria-hidden="true">✓</span>
       <h2 id="empty-title">错题本是空的</h2>
@@ -37,6 +43,7 @@
     <section id="question-card" class="question-card" hidden>
       <div class="question-meta"><span id="question-chapter"></span><span id="question-type" class="type-badge"></span></div>
       <div id="question-prompt" class="question-prompt"></div>
+      <div class="question-tools"><button id="btn-exclude" class="text-button exclude-button" type="button" hidden>这题太简单 · 剔除</button></div>
       <div id="option-list" class="option-list"></div>
       <button id="btn-confirm-multi" class="button primary-button full-button" type="button" hidden>确认答案</button>
       <div id="feedback" class="feedback" role="status" aria-live="polite" hidden></div>

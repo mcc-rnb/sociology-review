@@ -6,7 +6,7 @@
   const TYPE_LABELS = { single: '单项选择', multi: '多项选择' };
   let toastTimer = null;
 
-  function freshStore() { return { version: 1, stats: {}, wrong: [] }; }
+  function freshStore() { return { version: 1, stats: {}, wrong: [], excluded: [] }; }
   function loadStore() {
     try {
       const parsed = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
@@ -14,7 +14,8 @@
       return {
         version: 1,
         stats: parsed.stats && typeof parsed.stats === 'object' ? parsed.stats : {},
-        wrong: Array.isArray(parsed.wrong) ? [...new Set(parsed.wrong.filter(x => typeof x === 'string'))] : []
+        wrong: Array.isArray(parsed.wrong) ? [...new Set(parsed.wrong.filter(x => typeof x === 'string'))] : [],
+        excluded: Array.isArray(parsed.excluded) ? [...new Set(parsed.excluded.filter(x => typeof x === 'string'))] : []
       };
     } catch (e) { return freshStore(); }
   }
@@ -42,6 +43,23 @@
   function getDoneIds() {
     return Object.keys(store.stats).filter(id => (store.stats[id]?.attempts || 0) > 0);
   }
+  function getExcludedIds() {
+    const valid = new Set((window.QUIZ_DATA?.items || []).map(x => x.id));
+    return store.excluded.filter(id => valid.has(id));
+  }
+  function excludeQuestion(id) {
+    if (!store.excluded.includes(id)) store.excluded.push(id);
+    saveStore();
+  }
+  function restoreQuestion(id) {
+    store.excluded = store.excluded.filter(x => x !== id);
+    saveStore();
+  }
+  function restoreChapterExclusions(ch) {
+    const ids = new Set(chapterItems(ch).map(x => x.id));
+    store.excluded = store.excluded.filter(id => !ids.has(id));
+    saveStore();
+  }
   function resetChapter(ch) {
     const ids = new Set(chapterItems(ch).map(x => x.id));
     Object.keys(store.stats).forEach(id => { if (ids.has(id)) delete store.stats[id]; });
@@ -52,7 +70,9 @@
     return (window.QUIZ_DATA?.items || []).filter(x => x.ch === Number(ch));
   }
   function chapterSummary(ch) {
-    const items = chapterItems(ch);
+    const all = chapterItems(ch);
+    const excludedSet = new Set(getExcludedIds());
+    const items = all.filter(item => !excludedSet.has(item.id));
     let attempts = 0, correct = 0, done = 0;
     items.forEach(item => {
       const s = store.stats[item.id];
@@ -61,12 +81,12 @@
       attempts += s.attempts || 0;
       correct += s.correct || 0;
     });
-    return { total: items.length, done, attempts, correct, accuracy: attempts ? Math.round(correct / attempts * 100) : null };
+    return { total: items.length, done, attempts, correct, accuracy: attempts ? Math.round(correct / attempts * 100) : null, excluded: all.length - items.length };
   }
   function overallSummary() {
     const items = window.QUIZ_DATA?.items || [];
     const done = items.filter(x => store.stats[x.id]?.attempts > 0).length;
-    return { done, total: items.length, wrong: getWrongIds().length };
+    return { done, total: items.length, wrong: getWrongIds().length, excluded: getExcludedIds().length };
   }
   function clearStore() { store = freshStore(); saveStore(); }
   function weakIdsForChapter(ch) {
@@ -124,7 +144,7 @@
   }
 
   window.Review = {
-    STORE_KEY, TYPE_LABELS, recordAnswer, getWrongIds, getDoneIds, resetChapter, chapterItems, chapterSummary,
+    STORE_KEY, TYPE_LABELS, recordAnswer, getWrongIds, getDoneIds, getExcludedIds, excludeQuestion, restoreQuestion, restoreChapterExclusions, resetChapter, chapterItems, chapterSummary,
     overallSummary, clearStore, weakIdsForChapter, shuffle, chapterMeta,
     chapterLabel, chapterName, chapterFullTitle, setMultiline, toast
   };

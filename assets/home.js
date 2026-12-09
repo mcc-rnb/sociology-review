@@ -17,7 +17,7 @@
     document.getElementById('stat-wrong').textContent = overall.wrong;
     document.getElementById('stat-total').textContent = overall.total;
     document.getElementById('wrong-link-count').textContent = `${overall.wrong} 题`;
-    clearButton.disabled = overall.done === 0 && overall.wrong === 0;
+    clearButton.disabled = overall.done === 0 && overall.wrong === 0 && overall.excluded === 0;
     list.replaceChildren();
 
     data.chapters.forEach(chapter => {
@@ -29,9 +29,15 @@
 
       const copy = make('span', 'chapter-copy');
       copy.appendChild(make('span', 'chapter-name', chapter.no === 0 ? '导论' : `${chapter.label} ${chapter.title || chapter.name}`));
-      const meta = summary.attempts
-        ? `${summary.total} 题 · 已做 ${summary.done}/${summary.total} · 正确率 ${summary.accuracy}%`
-        : `${summary.total} 题 · 尚未开始`;
+      let meta;
+      if (!summary.total) {
+        meta = `已全部剔除（${summary.excluded} 题）`;
+      } else {
+        meta = `${summary.total} 题${summary.excluded ? ` · 已剔除 ${summary.excluded}` : ''}`;
+        meta += summary.attempts
+          ? ` · 已做 ${summary.done}/${summary.total} · 正确率 ${summary.accuracy}%`
+          : ' · 尚未开始';
+      }
       copy.appendChild(make('span', 'chapter-meta', meta));
       const track = make('span', 'chapter-progress');
       const fill = make('span');
@@ -39,13 +45,13 @@
       track.appendChild(fill);
       copy.appendChild(track);
       link.appendChild(copy);
-      link.appendChild(make('span', 'chapter-action', summary.done ? '继续 ›' : '开始 ›'));
+      link.appendChild(make('span', 'chapter-action', summary.done ? '继续 ›' : summary.excluded ? '查看 ›' : '开始 ›'));
       list.appendChild(link);
     });
   }
 
   clearButton.addEventListener('click', () => {
-    if (!confirm('确定清空全部做题进度和错题本吗？')) return;
+    if (!confirm('确定清空全部做题进度、错题本和剔除记录吗？')) return;
     if (!confirm('再次确认：此操作无法撤销，题库本身不会受影响。')) return;
     Review.clearStore();
     render();
