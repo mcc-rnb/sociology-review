@@ -4,6 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#f6f3ec">
+  <script>
+    (function () {
+      var saved = null;
+      try { saved = localStorage.getItem('xiThoughtTheme'); } catch (e) {}
+      var dark = saved === 'dark' || saved === 'light'
+        ? saved === 'dark'
+        : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', dark ? '#121418' : '#f6f3ec');
+    })();
+  </script>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%237a2f2f'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-size='36' fill='white'%3E%E4%B9%A0%3C/text%3E%3C/svg%3E">
   <meta name="description" content="习近平新时代中国特色社会主义思想概论期末复习站：十四个单元题库、随机练习与错题重做。">
   <title>首页 · 习近平新时代中国特色社会主义思想概论</title>
@@ -12,10 +24,16 @@
 <body>
   <a class="skip-link" href="#main">跳到主要内容</a>
   <header class="site-header shell">
-    <a class="brand" href="index.html" aria-label="返回复习站首页">
-      <span class="brand-mark">习</span>
-      <span class="brand-name">习近平新时代中国特色社会主义思想概论</span>
-    </a>
+    <div class="header-row">
+      <a class="brand" href="index.html" aria-label="返回复习站首页">
+        <span class="brand-mark">习</span>
+        <span class="brand-name">习近平新时代中国特色社会主义思想概论</span>
+      </a>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="切换到夜间模式" aria-pressed="false" title="切换到夜间模式">
+        <span class="theme-toggle-icon" aria-hidden="true">☾</span>
+        <span class="theme-toggle-label">夜间</span>
+      </button>
+    </div>
     <p class="header-sub">2024秋季 · 期末自测</p>
   </header>
 
