@@ -28,6 +28,22 @@
     return el;
   }
   function currentItem() { return queue[index]; }
+  function scrollToQuestion() {
+    if (card.hidden) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    card.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  }
+  function ensureOptionsVisible() {
+    window.requestAnimationFrame(() => {
+      if (card.hidden) return;
+      const buttons = optionList.querySelectorAll('.option-button');
+      if (!buttons.length) return;
+      const lastBottom = buttons[buttons.length - 1].getBoundingClientRect().bottom;
+      const nav = document.querySelector('.bottom-nav');
+      const limit = window.innerHeight - (nav ? nav.getBoundingClientRect().height : 0) - 6;
+      if (lastBottom > limit) scrollToQuestion();
+    });
+  }
   function chapterExists(no) { return Review.chapterMeta(no) !== null; }
   function readMode() {
     const params = new URLSearchParams(location.search);
@@ -146,7 +162,6 @@
       if (index >= queue.length) index = queue.length - 1;
       renderQuestion();
     }
-    window.scrollTo({ top: 0, behavior: 'auto' });
   }
   function addOptionState(button, text) {
     button.querySelector('.option-state').textContent = text;
@@ -205,6 +220,7 @@
     Review.setMultiline(prompt, item.q);
     renderOptions(item);
     updateHeading();
+    ensureOptionsVisible();
   }
   function answerText(item) {
     const letters = item.ans.split('');
@@ -345,7 +361,6 @@
     if (index < queue.length - 1) {
       index += 1;
       renderQuestion();
-      window.scrollTo({ top: 0, behavior: 'auto' });
     } else {
       showResult();
       window.scrollTo({ top: 0, behavior: 'auto' });
@@ -355,7 +370,7 @@
     if (mode === 'chapter' && !window.confirm('重刷本章会清空本章做题记录，确定吗？')) return;
     if (mode === 'chapter') Review.resetChapter(chapterNo);
     initQuiz();
-    window.scrollTo({ top: 0, behavior: 'auto' });
+    scrollToQuestion();
   });
   $('empty-action').addEventListener('click', event => {
     if (event.currentTarget.dataset.confirmReset === '1' && !window.confirm('重刷本章会清空本章做题记录，确定吗？')) event.preventDefault();
